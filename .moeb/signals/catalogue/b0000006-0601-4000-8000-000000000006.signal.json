@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000006-0601-4000-8000-000000000006",
+  "category": "NewCapability",
+  "severity": "Major",
+  "title": "Conductor release detection: new release triggers signal_fix cycle",
+  "description": "The start of the autonomous pipeline loop is detection of a new software release for the managed repository. Currently the user manually triggers fix-signal. The conductor should detect a GitHub release published event (via webhook or polling) for the configured repository and automatically initiate a signal_fix session to select the next highest-priority open signal and begin its lifecycle. This closes the full autonomy loop: release published → conductor detects → fix-signal session selects signal → spec session → run session → PR created → human merges → version tag pushed → new release → repeat.",
+  "proposed_resolution": "1. The event ingestion layer (b0000003) delivers a normalised `release.published` event to the state machine when a new GitHub release is detected. 2. On receiving `release.published` while in idle state, the state machine transitions to signal_selected: it invokes a fix-signal Claude API session to select the highest-priority open signal from the moeb catalogue. 3. The fix-signal session writes a structured completion event naming the selected signal and its branch. 4. The state machine reads the completion event and transitions to spec_in_progress, invoking a spec session for the selected signal. 5. Configure a configurable cooldown between release detection and session start to allow any concurrent in-flight PRs to settle before selecting the next signal.",
+  "gating_condition": "Requires b0000005 (state machine core) and b0000003 (event ingestion). Also requires moeb signal a1000010 (signal_fix structured event emission) so the fix-signal session completion is detectable.",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

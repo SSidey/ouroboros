@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000007-0601-4000-8000-000000000007",
+  "category": "NewCapability",
+  "severity": "Major",
+  "title": "Conductor PR lifecycle: auto-create PR after candidate tag, monitor merge, push version tag",
+  "description": "After a run skill session emits a candidate tag, the conductor must automatically create a GitHub PR for the signal's branch targeting main. After the mandatory human review and merge decision (the only required human touchpoint in the pipeline), the conductor must detect the merge event and push a semver version tag to the remote, triggering the release build pipeline. If the PR is closed without merging, the conductor must handle rejection gracefully without losing signal context.",
+  "proposed_resolution": "1. On receiving a `candidate.tagged` event from the run skill session (via moeb event emission), the conductor calls the GitHub API to create a PR: title derived from signal title, body including signal ID, spec link, run metrics summary, and cost. Apply a `moeb-candidate` label. Persist the PR number to the signal state. 2. State machine transitions to pr_open. 3. On receiving a `pull_request.closed` event with `merged: true` for the candidate PR number, state machine transitions to candidate_merged. 4. Conductor pushes the next semver version tag (patch/minor/major derived from signal severity) to the remote, triggering the release build. 5. On receiving `pull_request.closed` with `merged: false` (rejected), transition signal to a `rejected` state, emit a `signal.rejected` event, and wait for operator instruction before retrying.",
+  "gating_condition": "Requires b0000005 (state machine core). Requires b0000002 (credential management) for GitHub API token and git push. Requires moeb signal a1000010 (candidate tagged event emission).",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

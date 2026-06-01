@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000003-0601-4000-8000-000000000003",
+  "category": "NewCapability",
+  "severity": "Critical",
+  "title": "Conductor event ingestion: moeb filesystem event watcher and GitHub webhook receiver",
+  "description": "The conductor must receive events from two sources: (1) internal moeb events written to `.moeb/events/` as structured JSON files by skill completions (requires moeb signal a1000010 — signal_fix structured event emission); (2) external GitHub events (release published, PR merged, PR comment created) delivered via webhook or polling. Without a reliable event ingestion layer the conductor cannot react to pipeline state changes and requires manual intervention at every step.",
+  "proposed_resolution": "1. Implement a filesystem watcher on `.moeb/events/` that reads and acknowledges new `*.event.json` files, parses event type and payload, and dispatches to the state machine. Mark acknowledged events by renaming to `*.event.json.ack` to prevent reprocessing on restart. 2. Implement a GitHub webhook receiver: a lightweight HTTP server on a configurable port that accepts `release`, `pull_request` (closed+merged), and `issue_comment` (created) events. Validate webhook signatures using the configured secret. 3. As a fallback and alternative to webhooks, implement a GitHub polling loop with configurable interval that checks for new releases, PR state changes, and comments since last poll timestamp, persisting the last-seen cursor to disk. 4. Both sources normalise to a shared internal event struct before dispatching to the state machine.",
+  "gating_condition": "Requires moeb signal a1000010 (signal_fix structured event emission) for internal moeb events. Requires b0000001 (configuration) for webhook port and polling interval. Requires b0000002 (credential management) for GitHub API polling.",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

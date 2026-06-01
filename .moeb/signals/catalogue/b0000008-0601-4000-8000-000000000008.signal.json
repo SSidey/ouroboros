@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000008-0601-4000-8000-000000000008",
+  "category": "NewCapability",
+  "severity": "Major",
+  "title": "Conductor PR comment handler: moeb: prefix triggers spec supersession flow",
+  "description": "When a reviewer posts a PR comment beginning with `moeb:` (case-insensitive), the conductor should treat the comment as structured feedback on the specification and trigger a spec supersession flow: invoke a spec session with the existing spec path and the comment text as additional context, producing a new spec that supersedes the old one on the same branch. The updated spec triggers a fresh run session on the same PR without closing or reopening it. Comments without the `moeb:` prefix are ignored. A guard must distinguish feedback requiring a structural spec change from clarification questions — if the spec session produces no structural diff to the spec, the conductor posts the session's reasoning as a PR reply rather than committing an empty supersession and re-triggering a run.",
+  "proposed_resolution": "1. The event ingestion layer (b0000003) delivers `issue_comment.created` events for PRs managed by the conductor. Filter: only process comments where body starts with `moeb:`. 2. State machine transitions from pr_open to spec_in_progress. 3. Invoke a spec Claude API session with additional context: the comment text (stripped of the `moeb:` prefix), the existing spec file path, and a `supersede` instruction in the system prompt. 4. If the session produces a new spec file: commit it to the PR branch (marking old spec superseded in its frontmatter), transition to run_in_progress, invoke a run session. 5. If the session produces no structural spec change (detected by diffing the proposed spec against the existing one): post the session's clarification output as a PR comment and remain in pr_open. 6. Queue subsequent `moeb:` comments — process at most one supersession at a time per PR to avoid race conditions.",
+  "gating_condition": "Requires b0000007 (PR lifecycle) for PR state context and PR comment posting. Requires b0000004 (Claude API session driver) for spec and run sessions.",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

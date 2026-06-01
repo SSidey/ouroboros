@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000004-0601-4000-8000-000000000004",
+  "category": "NewCapability",
+  "severity": "Critical",
+  "title": "Conductor Claude API session driver: spawn and drive skill sessions with moeb MCP as tool provider",
+  "description": "The conductor must be able to run a moeb skill (fix-signal, spec, run) by spawning a Claude API session, providing the skill prompt as the system prompt, connecting the moeb MCP server as the tool provider, and driving the tool-use loop until the session completes naturally or emits a structured completion event. The conductor is the orchestrator; Claude is the agent. The session driver bridges the Anthropic Messages API and the moeb MCP stdio server: it launches moeb in MCP mode, performs the MCP handshake to obtain tool definitions, passes those tools to the Claude API, handles tool_use blocks by dispatching to moeb MCP and returning results, and streams the response until end_turn or a configured completion signal. Token usage and cost must be recorded per session.",
+  "proposed_resolution": "1. Implement an MCP client that spawns `moeb` in MCP stdio mode for the target project directory, performs the JSON-RPC MCP handshake (initialize, tools/list), and returns a tool list in Anthropic API format. 2. Implement a Claude API session loop: POST to /v1/messages with system prompt (skill file content), initial user message (signal/spec context), and moeb tool list; on tool_use content blocks dispatch to the MCP client and return tool_result blocks; repeat until stop_reason is end_turn. 3. Record session metadata to `.moeb/runs/<session_id>.conductor.json`: start/end timestamps, model, input/output tokens, estimated cost, stop reason, skill name, signal ID. 4. Expose configurable session timeout (abort after N minutes) and max-turns limit (abort after N tool-use rounds) to prevent runaway sessions. Surface stalled sessions as conductor events.",
+  "gating_condition": "Requires b0000001 (configuration) for moeb binary path and model selection. Requires b0000002 (credential management) for ANTHROPIC_API_KEY and git credential propagation to moeb MCP process.",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

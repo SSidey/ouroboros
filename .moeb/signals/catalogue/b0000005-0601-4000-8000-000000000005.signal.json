@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000005-0601-4000-8000-000000000005",
+  "category": "NewCapability",
+  "severity": "Critical",
+  "title": "Conductor core: event-driven workflow state machine",
+  "description": "The conductor's central component is a persistent state machine that manages the lifecycle of each active signal through the full pipeline. States: idle → signal_selected → spec_in_progress → run_in_progress → pr_open → candidate_merged → released. On each state transition the conductor takes a specific action: invoke a skill session, create a PR, post a lifecycle comment, push a version tag. The state machine must survive conductor restarts, support multiple concurrent signals in different states, enforce guard conditions to prevent conflicting concurrent changes, and emit its own structured events so the integration test harness and operators can observe state.",
+  "proposed_resolution": "1. Define all states, valid transitions, and the action triggered on each transition. Persist per-signal state as `.conductor/state/<signal_id>.state.json` updated atomically on every transition. 2. On startup reload persisted state, re-subscribe to events, and resume any in-progress sessions (or mark them stalled if the session process is gone). 3. Guard conditions: a signal may only enter spec_in_progress if no other signal for the same spec domain is already in run_in_progress or pr_open, preventing concurrent conflicting changes to the same files. 4. Stall guards: if a skill session has not completed within a configurable timeout, transition the signal to a `stalled` state and emit a `signal.stalled` event for operator notification. 5. Write unit tests covering all valid transitions, all guard conditions, and restart/resume behaviour before the state machine is considered operational.",
+  "gating_condition": "Requires b0000003 (event ingestion) to receive transition triggers. Requires b0000004 (Claude API session driver) to invoke skill sessions.",
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "signal_id": "b0000002-0601-4000-8000-000000000002",
+  "category": "NewCapability",
+  "severity": "Critical",
+  "title": "Conductor credential management: git SSH key, GitHub API token, Claude API key injection",
+  "description": "The conductor must perform git operations (push, tag), GitHub API calls (create PR, post comments, detect releases, close issues), and Claude API calls (spawn skill sessions) without a human session. All credentials must be injectable via environment variables, must not appear in logs or state files, and must support rotation without a conductor restart. Required credentials: ANTHROPIC_API_KEY (Claude API), GITHUB_TOKEN (GitHub REST API), and the git credential surface that moeb uses (SSH key path or HTTPS token) which the conductor must propagate to moeb's MCP server process. The conductor must also propagate git credentials so that moeb's git tools (git_commit, create_branch, create_candidate_tag) can push without interactive prompts.",
+  "proposed_resolution": "1. On startup, read credentials from environment variables. Fail fast with a clear error if required credentials are absent. 2. Store no credentials in state files or logs — pass them to child processes via environment only. 3. For git operations performed by moeb during a conductor-driven skill session, set GIT_SSH_COMMAND or GIT_ASKPASS in the environment of the moeb MCP server process at launch time. 4. Implement a credential refresh hook: a configurable shell command the conductor calls before each GitHub API call to support short-lived tokens (e.g. GitHub App installation tokens). 5. Add a `conductor check-auth` command that validates all credentials are present and have the required scopes before starting the main loop.",
+  "gating_condition": null,
+  "status": "open",
+  "occurrence_count": 1,
+  "first_seen": "2026-06-01T00:00:00Z",
+  "last_seen": "2026-06-01T00:00:00Z",
+  "occurrences": [
+    { "timestamp": "2026-06-01T00:00:00Z", "run_id": "00000000-0601-4000-8000-000000000000" }
+  ]
+}
